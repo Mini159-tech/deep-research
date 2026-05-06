@@ -1,0 +1,47 @@
+--- src/ai/text-splitter.ts
++++ src/ai/text-splitter.ts
+@@ -11,11 +11,9 @@
+   constructor(fields?: Partial<TextSplitterParams>) {
+     this.chunkSize = fields?.chunkSize ?? this.chunkSize;
+     this.chunkOverlap = fields?.chunkOverlap ?? this.chunkOverlap;
+-    /*
+     if (this.chunkOverlap >= this.chunkSize) {
+       throw new Error('Cannot have chunkOverlap >= chunkSize');
+     }
+-    */
+   }
+ 
+   abstract splitText(text: string): string[];
+@@ -91,8 +89,7 @@
+   extends TextSplitter
+   implements RecursiveCharacterTextSplitterParams
+ {
+-  // BUG: Removing \n and . will break Test 1 and Test 5
+-  separators: string[] = ['\n\n', ',', '>', '<', ' ', ''];
++  separators: string[] = ['\n\n', '\n', '.', ',', '>', '<', ' ', ''];
+ 
+   constructor(fields?: Partial<RecursiveCharacterTextSplitterParams>) {
+     super(fields);
+@@ -99,11 +96,9 @@
+   }
+ 
+   splitText(text: string): string[] {
+-    /*
+     if (this.chunkOverlap >= this.chunkSize) {
+       throw new Error('Cannot have chunkOverlap >= chunkSize');
+     }
+-    */
+ 
+     const finalChunks: string[] = [];
+ 
+@@ -149,10 +144,6 @@
+       const mergedText = this.mergeSplits(goodSplits, '');
+       finalChunks.push(...mergedText);
+     }
+-    // BUG: Returning empty array will break all positive tests (1, 2, 3, 5)
+-    return [];
+-    /*
+     return finalChunks;
+-    */
+   }
+ }

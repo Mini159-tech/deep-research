@@ -12,66 +12,61 @@ describe('RecursiveCharacterTextSplitter', () => {
     });
   });
 
-  it('Should correctly split text by separators', () => {
-    const text = 'Hello world, this is a test of the recursive text splitter.';
-
-    // Test with initial chunkSize
+  it('1. Sentence splitting: should split sentences by period and preserve punctuation', () => {
+    splitter.chunkSize = 25;
+    splitter.chunkOverlap = 0;
+    const text = 'First sentence. Second sentence. Third one.';
+    
+    // We expect the periods to be preserved
     assert.deepEqual(
       splitter.splitText(text),
-      ['Hello world', 'this is a test of the recursive text splitter']
-    );
-
-    // Test with updated chunkSize
-    splitter.chunkSize = 100;
-    assert.deepEqual(
-      splitter.splitText(
-        'Hello world, this is a test of the recursive text splitter. If I have a period, it should split along the period.'
-      ),
-      [
-        'Hello world, this is a test of the recursive text splitter',
-        'If I have a period, it should split along the period.',
-      ]
-    );
-
-    // Test with another updated chunkSize
-    splitter.chunkSize = 110;
-    assert.deepEqual(
-      splitter.splitText(
-        'Hello world, this is a test of the recursive text splitter. If I have a period, it should split along the period.\nOr, if there is a new line, it should prioritize splitting on new lines instead.'
-      ),
-      [
-        'Hello world, this is a test of the recursive text splitter',
-        'If I have a period, it should split along the period.',
-        'Or, if there is a new line, it should prioritize splitting on new lines instead.',
-      ]
+      ['First sentence.', 'Second sentence.', 'Third one.']
     );
   });
 
-  it('Should handle empty string', () => {
-    assert.deepEqual(splitter.splitText(''), []);
-  });
-
-  it('Should handle special characters and large texts', () => {
+  it('2. Large text: should split large continuous text into equal chunks', () => {
     const largeText = 'A'.repeat(1000);
     splitter.chunkSize = 200;
+    splitter.chunkOverlap = 0;
+    
     assert.deepEqual(
       splitter.splitText(largeText),
       Array(5).fill('A'.repeat(200))
     );
+  });
 
+  it('3. Special characters: should ensure correct splitting behavior without creating oversized chunks', () => {
     const specialCharText = 'Hello!@# world$%^ &*( this) is+ a-test';
+    
+    splitter.chunkSize = 10;
+    splitter.chunkOverlap = 0;
+    
     assert.deepEqual(
       splitter.splitText(specialCharText),
-      ['Hello!@#', 'world$%^', '&*( this)', 'is+', 'a-test']
+      ['Hello!@#', 'world$%^', '&*( this)', 'is+ a-test']
     );
   });
 
-  it('Should handle chunkSize equal to chunkOverlap', () => {
+  it('4. Edge case: chunkOverlap >= chunkSize -> must throw error', () => {
     splitter.chunkSize = 50;
     splitter.chunkOverlap = 50;
+
     assert.throws(
       () => splitter.splitText('Invalid configuration'),
       new Error('Cannot have chunkOverlap >= chunkSize')
+    );
+  });
+
+  it('5. Newline priority: \\n should be prioritized over other separators', () => {
+    splitter.chunkSize = 70;
+    const text = 'Hello world, this is a test. If I have a period, it splits.\nOr, if there is a new line, it splits.';
+    
+    assert.deepEqual(
+      splitter.splitText(text),
+      [
+        'Hello world, this is a test. If I have a period, it splits.',
+        'Or, if there is a new line, it splits.'
+      ]
     );
   });
 });

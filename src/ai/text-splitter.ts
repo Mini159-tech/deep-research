@@ -44,7 +44,7 @@ abstract class TextSplitter implements TextSplitterParams {
     let total = 0;
     for (const d of splits) {
       const _len = d.length;
-      if (total + _len >= this.chunkSize) {
+      if (total + _len > this.chunkSize) {
         if (total > this.chunkSize) {
           console.warn(
             `Created a chunk of size ${total}, +
@@ -96,6 +96,10 @@ export class RecursiveCharacterTextSplitter
   }
 
   splitText(text: string): string[] {
+    if (this.chunkOverlap >= this.chunkSize) {
+      throw new Error('Cannot have chunkOverlap >= chunkSize');
+    }
+
     const finalChunks: string[] = [];
 
     // Get appropriate separator to use
@@ -115,6 +119,9 @@ export class RecursiveCharacterTextSplitter
     let splits: string[];
     if (separator) {
       splits = text.split(separator);
+      if (separator !== '') {
+        splits = splits.map((s, i) => (i < splits.length - 1 ? s + separator : s));
+      }
     } else {
       splits = text.split('');
     }
@@ -126,7 +133,7 @@ export class RecursiveCharacterTextSplitter
         goodSplits.push(s);
       } else {
         if (goodSplits.length) {
-          const mergedText = this.mergeSplits(goodSplits, separator);
+          const mergedText = this.mergeSplits(goodSplits, '');
           finalChunks.push(...mergedText);
           goodSplits = [];
         }
@@ -135,7 +142,7 @@ export class RecursiveCharacterTextSplitter
       }
     }
     if (goodSplits.length) {
-      const mergedText = this.mergeSplits(goodSplits, separator);
+      const mergedText = this.mergeSplits(goodSplits, '');
       finalChunks.push(...mergedText);
     }
     return finalChunks;
