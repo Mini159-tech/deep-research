@@ -117,11 +117,8 @@ export class RecursiveCharacterTextSplitter
 
     // Now that we have the separator, split the text
     let splits: string[];
-    if (separator) {
-      splits = text.split(separator);
-      if (separator !== '') {
-        splits = splits.map((s, i) => (i < splits.length - 1 ? s + separator : s));
-      }
+    if (separator !== undefined) {
+      splits = text.split(separator).filter(s => s !== '');
     } else {
       splits = text.split('');
     }
@@ -133,7 +130,7 @@ export class RecursiveCharacterTextSplitter
         goodSplits.push(s);
       } else {
         if (goodSplits.length) {
-          const mergedText = this.mergeSplits(goodSplits, '');
+          const mergedText = this.mergeSplits(goodSplits, separator ?? '');
           finalChunks.push(...mergedText);
           goodSplits = [];
         }
@@ -142,7 +139,7 @@ export class RecursiveCharacterTextSplitter
       }
     }
     if (goodSplits.length) {
-      const mergedText = this.mergeSplits(goodSplits, '');
+      const mergedText = this.mergeSplits(goodSplits, separator ?? '');
       finalChunks.push(...mergedText);
     }
     return finalChunks;

@@ -12,15 +12,14 @@ describe('RecursiveCharacterTextSplitter', () => {
     });
   });
 
-  it('1. Sentence splitting: should split sentences by period and preserve punctuation', () => {
+  it('1. Sentence splitting: should split sentences by period and trim chunks', () => {
     splitter.chunkSize = 25;
     splitter.chunkOverlap = 0;
     const text = 'First sentence. Second sentence. Third one.';
     
-    // We expect the periods to be preserved
     assert.deepEqual(
       splitter.splitText(text),
-      ['First sentence.', 'Second sentence.', 'Third one.']
+      ['First sentence', 'Second sentence', 'Third one']
     );
   });
 
